@@ -5,7 +5,8 @@ keeping tokens that are down instead of selling, buying pools that are minutes o
 already doubled, revenge trades right after a loss, night trading, oversized bets. You turn a habit into a personal
 rule, sign the rules with your wallet over Mobile Wallet Adapter, and the app checks your later trades against them.
 
-[Download the APK](https://github.com/timurid-dev/tokenlens/releases/latest/download/tokenlens.apk)
+[Download the APK](https://github.com/timurid-dev/tokenlens/releases/latest/download/tokenlens.apk) ·
+[Demo video, 2.5 min](https://youtu.be/jt9iq60r7Rk)
 
 <p>
   <img src="docs/1-report.png" width="200" alt="Report with the costliest habit" />
