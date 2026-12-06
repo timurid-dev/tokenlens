@@ -17,8 +17,10 @@ import { duration, money, pct, shortAddress, signedMoney } from '@/features/coac
 import type { Rule } from '@/features/coach/util/rules'
 import type { PnlSummary } from '@/features/coach/util/summary'
 import { ScanUiAttribution } from '@/features/scan/ui/scan-ui-attribution'
+import { useTheme } from '@/features/shell/data-access/use-theme'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { formatError } from '@/features/wallet/util/format-error'
+import { LOCALE } from '@/features/core/util/locale'
 
 const MIN_SETTLED = 10
 
@@ -31,7 +33,7 @@ function progressText(p: LoadProgress | null): string {
 }
 
 function day(t: number): string {
-  return new Date(t * 1000).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
+  return new Date(t * 1000).toLocaleDateString(LOCALE, { month: 'short', day: 'numeric' })
 }
 
 function AllTime({ summary }: { summary: PnlSummary }) {
@@ -60,7 +62,7 @@ function AllTime({ summary }: { summary: PnlSummary }) {
           </Text>
         ) : null}
         {summary.tokens > summary.listed + 5 ? (
-          <Text className="text-xs text-neutral-500">Best and worst are from the 300 tokens with the most buying.</Text>
+          <Text className="text-xs text-neutral-500">Best and worst are among the 300 most-bought tokens.</Text>
         ) : null}
       </Card.Body>
     </Card>
@@ -98,6 +100,7 @@ function Patterns({ analysis, drafts, onRule }: { analysis: Analysis; drafts: Ru
 
 export function CoachFeatureReport({ wallet }: { wallet: string }) {
   const router = useRouter()
+  const { tintColor } = useTheme()
   const { account } = useMobileWallet()
   const { drafts, seen } = useCoachState()
   const report = useWalletReport(wallet)
@@ -152,7 +155,7 @@ export function CoachFeatureReport({ wallet }: { wallet: string }) {
       {loading ? (
         <Card className="p-4">
           <Card.Body className="flex-row items-center gap-3">
-            <ActivityIndicator />
+            <ActivityIndicator color={tintColor} />
             <Text className="flex-1 text-sm text-neutral-700 dark:text-neutral-300">{progressText(progress)}</Text>
           </Card.Body>
         </Card>
@@ -181,19 +184,18 @@ export function CoachFeatureReport({ wallet }: { wallet: string }) {
                     ? 'Once you trade, come back and Tokenlens will find your patterns. You can still set and sign your rules now.'
                     : 'This wallet has no token swaps on Solana in this period.'}
                 </Text>
-                {isMine ? (
-                  <Button variant="outline" onPress={() => router.push('/rules')}>
-                    Set my trading rules
-                  </Button>
-                ) : null}
                 {DEMO_WALLETS[0] && DEMO_WALLETS[0].address !== wallet ? (
                   <Button
-                    variant="ghost"
                     onPress={() =>
                       router.push({ pathname: '/report/[wallet]', params: { wallet: DEMO_WALLETS[0].address } })
                     }
                   >
                     See a sample report
+                  </Button>
+                ) : null}
+                {isMine ? (
+                  <Button variant="outline" onPress={() => router.push('/rules')}>
+                    Set my trading rules
                   </Button>
                 ) : null}
               </Card.Body>
@@ -218,7 +220,7 @@ export function CoachFeatureReport({ wallet }: { wallet: string }) {
                   {fresh.length} new {fresh.length === 1 ? 'trade' : 'trades'} since you last looked
                 </Card.Title>
                 <Text className="text-sm text-neutral-600 dark:text-neutral-400">
-                  Tag why you took them while you still remember. Tags turn into patterns here.
+                  Tag why you took them while you still remember. Tagged trades get their own comparison in this report.
                 </Text>
               </Card.Body>
             </Card>
@@ -303,7 +305,7 @@ export function CoachFeatureReport({ wallet }: { wallet: string }) {
         </>
       ) : null}
 
-      <ScanUiAttribution label="Trades, prices and pool data powered by Coingecko API" />
+      <ScanUiAttribution label="Trades, prices and pool data powered by CoinGecko API" />
     </ShellUiPage>
   )
 }

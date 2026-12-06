@@ -31,3 +31,15 @@ export function extractAddress(text: string, kind: AddressKind): string | null {
   }
   return (trimmed.match(BASE58_RUN) ?? []).find(isAddress) ?? null
 }
+
+const NOT_BASE58 = /[^1-9A-HJ-NP-Za-km-z]/
+const NOT_BASE58_ALL = /[^1-9A-HJ-NP-Za-km-z]/g
+export const ADDRESS_MAX = 44
+
+export function maskAddressInput(prev: string, next: string, kind: AddressKind): string | null {
+  const inserted = next.startsWith(prev) ? next.slice(prev.length) : next
+  const found = extractAddress(next, kind) ?? extractAddress(inserted, kind)
+  if (found) return found
+  if (inserted.length > 1 && NOT_BASE58.test(inserted.trim())) return null
+  return next.replace(NOT_BASE58_ALL, '').slice(0, ADDRESS_MAX)
+}

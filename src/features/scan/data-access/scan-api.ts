@@ -1,5 +1,6 @@
 import { extractAddress, isAddress } from '@/features/scan/util/address'
 import type { ExitQuote, PoolInput, TokenInfoInput } from '@/features/scan/util/assess'
+import { trendingTokens, type RawTrendingPool, type TrendingPool } from '@/features/scan/util/trending'
 
 export const PROXY_URL = process.env.EXPO_PUBLIC_PROXY_URL ?? 'https://tokenlens-proxy.tokenlens-proxy.workers.dev'
 const JUPITER_URL = 'https://lite-api.jup.ag/swap/v1'
@@ -143,23 +144,9 @@ export async function fetchTrades(mint: string): Promise<Trade[]> {
   return body.trades
 }
 
-export interface TrendingPool {
-  name: string
-  mint: string
-  priceChange1h: number | null
-  volume24hUsd: number
-}
-
 export async function fetchTrending(): Promise<TrendingPool[]> {
-  const body = await getJson<{ data: RawPool[] }>('/trending')
-  return body.data
-    .map((p) => ({
-      name: p.attributes.name,
-      mint: (p.relationships?.base_token?.data?.id ?? '').replace(/^solana_/, ''),
-      priceChange1h: null,
-      volume24hUsd: num(p.attributes.volume_usd?.h24),
-    }))
-    .filter((p) => isMint(p.mint) && p.mint !== SOL_MINT)
+  const body = await getJson<{ data: RawTrendingPool[] }>('/trending')
+  return trendingTokens(body.data)
 }
 
 export async function fetchPrices(mints: string[]): Promise<Record<string, number>> {

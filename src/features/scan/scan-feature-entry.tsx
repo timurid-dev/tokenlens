@@ -1,10 +1,8 @@
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { useQuery } from '@tanstack/react-query'
-import * as Clipboard from 'expo-clipboard'
 import { useRouter } from 'expo-router'
 import { Button } from 'heroui-native/button'
 import { Card } from 'heroui-native/card'
-import { Input } from 'heroui-native/input'
 import { useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
 
@@ -12,7 +10,9 @@ import { extractMint, fetchTrending } from '@/features/scan/data-access/scan-api
 import { useWatchlist } from '@/features/scan/data-access/watchlist'
 import { ScanUiAttribution } from '@/features/scan/ui/scan-ui-attribution'
 import { useTheme } from '@/features/shell/data-access/use-theme'
+import { ShellUiAddressField } from '@/features/shell/ui/shell-ui-address-field'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
+import { isAddress } from '@/features/scan/util/address'
 import { usd } from '@/features/scan/util/assess'
 
 export function ScanFeatureEntry() {
@@ -38,8 +38,8 @@ export function ScanFeatureEntry() {
       <View className="gap-1">
         <Text className="text-2xl font-bold text-neutral-900 dark:text-white">Check a token before you buy</Text>
         <Text className="text-base text-neutral-500 dark:text-neutral-400">
-          Scan a QR code or paste a mint address. Tokenlens checks supply, freeze rights, liquidity, holders, selling
-          and whether you can get out.
+          Scan a QR code or paste a mint address. Tokenlens checks supply, freeze rights, liquidity, holders, recent
+          trades and how much a sale would move the price.
         </Text>
       </View>
 
@@ -52,32 +52,19 @@ export function ScanFeatureEntry() {
 
       <Card className="gap-3 p-4">
         <Card.Body className="gap-3">
-          <Input
-            autoCapitalize="none"
-            autoCorrect={false}
-            onChangeText={setText}
-            onSubmitEditing={() => open(text)}
+          <Card.Title>Mint address</Card.Title>
+          <ShellUiAddressField
+            error={error}
+            kind="token"
+            onChange={setText}
+            onError={setError}
+            onSubmit={open}
             placeholder="Token mint address"
-            returnKeyType="search"
             value={text}
           />
-          {error ? <Text className="text-sm text-red-600">{error}</Text> : null}
-          <View className="flex-row gap-2">
-            <Button
-              className="flex-1"
-              variant="outline"
-              onPress={async () => {
-                const clip = await Clipboard.getStringAsync()
-                setText(clip)
-                open(clip)
-              }}
-            >
-              Paste and check
-            </Button>
-            <Button className="flex-1" isDisabled={!text.trim()} onPress={() => open(text)}>
-              Check
-            </Button>
-          </View>
+          <Button isDisabled={!isAddress(text)} variant="secondary" onPress={() => open(text)}>
+            Check token
+          </Button>
         </Card.Body>
       </Card>
 
@@ -109,6 +96,16 @@ export function ScanFeatureEntry() {
         </View>
         {trending.isLoading ? <Text style={{ color: mutedColor }}>Loading...</Text> : null}
         {trending.isError ? <Text className="text-sm text-red-600">Could not load trending pools.</Text> : null}
+        {trending.data?.length ? (
+          <View className="flex-row justify-between px-4">
+            <Text className="text-xs" style={{ color: mutedColor }}>
+              Pool
+            </Text>
+            <Text className="text-xs" style={{ color: mutedColor }}>
+              24h volume
+            </Text>
+          </View>
+        ) : null}
         {(trending.data ?? []).slice(0, 10).map((p) => (
           <Pressable
             key={p.mint}
@@ -119,7 +116,7 @@ export function ScanFeatureEntry() {
               {p.name}
             </Text>
             <Text className="text-sm" style={{ color: mutedColor }}>
-              {usd(p.volume24hUsd)} 24h
+              {usd(p.volume24hUsd)}
             </Text>
           </Pressable>
         ))}

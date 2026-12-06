@@ -25,6 +25,7 @@ import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { useSignText } from '@/features/wallet/data-access/use-sign-text'
 import { WalletUiConnectButton } from '@/features/wallet/ui/wallet-ui-connect-button'
 import { formatError } from '@/features/wallet/util/format-error'
+import { LOCALE } from '@/features/core/util/locale'
 
 const PRESETS: Rule[] = [
   { kind: 'maxRunUp', pct: 100 },
@@ -68,7 +69,7 @@ function Breaches({ signed }: { signed: SignedRules }) {
               }
             >
               <Text className="text-sm font-medium" style={{ color: BAD }}>
-                {symbols[p.mint] ?? shortAddress(p.mint)} · {new Date(p.openT * 1000).toLocaleDateString()}
+                {symbols[p.mint] ?? shortAddress(p.mint)} · {new Date(p.openT * 1000).toLocaleDateString(LOCALE)}
               </Text>
               <Text className="text-xs text-neutral-500">{ruleText(b.rule)}</Text>
             </Pressable>
@@ -111,13 +112,10 @@ export function CoachFeatureRules() {
 
   return (
     <ShellUiPage>
-      <View className="gap-1">
-        <Text className="text-2xl font-bold text-neutral-900 dark:text-white">My trading rules</Text>
-        <Text className="text-base text-neutral-500 dark:text-neutral-400">
-          Pick a few rules, sign them with your wallet, and Tokenlens checks every new trade against them. Signing is
-          free: it is a message signature, not a transaction.
-        </Text>
-      </View>
+      <Text className="text-base text-neutral-500 dark:text-neutral-400">
+        Pick a few rules, sign them with your wallet, and Tokenlens checks every new trade against them. Signing is
+        free: it is a message signature, not a transaction.
+      </Text>
 
       {!wallet.account ? (
         <WalletUiConnectButton connect={wallet.connect} size="lg">
@@ -148,7 +146,7 @@ export function CoachFeatureRules() {
           ) : null}
           <Card className="p-4" style={{ borderColor: mine.verified ? GOOD : BAD, borderWidth: 1 }}>
             <Card.Body className="gap-2">
-              <Card.Title>Signed {new Date(mine.signedAt).toLocaleString()}</Card.Title>
+              <Card.Title>Signed {new Date(mine.signedAt).toLocaleString(LOCALE)}</Card.Title>
               {mine.rules.map((r, i) => (
                 <Text key={r.kind} className="text-sm text-neutral-800 dark:text-neutral-200">
                   {i + 1}. {ruleText(r)}
@@ -174,7 +172,7 @@ export function CoachFeatureRules() {
                 >
                   Share
                 </Button>
-                <Button className="flex-1" size="sm" variant="ghost" onPress={() => clearSignedRules(mine.wallet)}>
+                <Button className="flex-1" size="sm" variant="outline" onPress={() => clearSignedRules(mine.wallet)}>
                   Write new rules
                 </Button>
               </View>

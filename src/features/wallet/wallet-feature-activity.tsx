@@ -15,6 +15,7 @@ import { WalletUiConnectButton } from '@/features/wallet/ui/wallet-ui-connect-bu
 import { WalletUiStatusAlert } from '@/features/wallet/ui/wallet-ui-status-alert'
 import { ellipsify } from '@/features/wallet/util/ellipsify'
 import { formatError } from '@/features/wallet/util/format-error'
+import { LOCALE } from '@/features/core/util/locale'
 
 type WalletActivityGroup = {
   dateKey: string
@@ -24,13 +25,13 @@ type WalletActivityGroup = {
 
 type WalletActivityTransaction = NonNullable<ReturnType<typeof useGetTransactionSignatures>['data']>[number]
 
-const dateFormatter = new Intl.DateTimeFormat(undefined, {
+const dateFormatter = new Intl.DateTimeFormat(LOCALE, {
   day: 'numeric',
   month: 'short',
   year: 'numeric',
 })
 
-const timeFormatter = new Intl.DateTimeFormat(undefined, {
+const timeFormatter = new Intl.DateTimeFormat(LOCALE, {
   hour: 'numeric',
   minute: '2-digit',
 })
@@ -199,7 +200,7 @@ function WalletFeatureActivityList({ account }: { account: Account }) {
                         </View>
                         <View className="flex-row items-center justify-between gap-3">
                           <Text className="flex-1 text-sm text-neutral-600 dark:text-neutral-300">
-                            Slot {transaction.slot.toLocaleString()}
+                            Slot {transaction.slot.toLocaleString(LOCALE)}
                           </Text>
                           <Text className="text-right text-sm text-neutral-600 dark:text-neutral-300">
                             {formatTime(transaction.blockTime)}

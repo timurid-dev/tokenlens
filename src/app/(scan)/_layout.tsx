@@ -16,10 +16,10 @@ export default function ScanLayout() {
               foregroundColor={foregroundColor}
               icon="scan-outline"
               tintColor={tintColor}
-              title="Tokenlens"
+              title="Token check"
             />
           ),
-          title: 'Tokenlens',
+          title: 'Token check',
         }}
       />
       <Stack.Screen name="scanner" options={{ title: 'Scan QR code', presentation: 'modal' }} />

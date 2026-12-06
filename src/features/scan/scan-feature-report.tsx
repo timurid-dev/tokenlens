@@ -1,10 +1,11 @@
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { useQuery } from '@tanstack/react-query'
+import * as Clipboard from 'expo-clipboard'
 import * as Haptics from 'expo-haptics'
 import { Button } from 'heroui-native/button'
 import { Card } from 'heroui-native/card'
-import { useEffect, useMemo } from 'react'
-import { Image, Share, Text, View } from 'react-native'
+import { useEffect, useMemo, useState } from 'react'
+import { Image, Pressable, Share, Text, View } from 'react-native'
 
 import {
   ApiError,
@@ -17,12 +18,16 @@ import {
 } from '@/features/scan/data-access/scan-api'
 import { removeWatch, updateWatchIfPresent, upsertWatch, useWatchlist } from '@/features/scan/data-access/watchlist'
 import { CoachFeatureTokenHistory } from '@/features/coach/coach-feature-token-history'
+import { toneColor } from '@/features/coach/ui/coach-ui-insight'
 import { ScanFeatureSignReport } from '@/features/scan/scan-feature-sign-report'
 import { ScanUiAttribution } from '@/features/scan/ui/scan-ui-attribution'
 import { ScanUiCheck, levelColor } from '@/features/scan/ui/scan-ui-check'
 import { assess, usd, type Verdict } from '@/features/scan/util/assess'
+import { useTheme } from '@/features/shell/data-access/use-theme'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { ellipsify } from '@/features/wallet/util/ellipsify'
+
+const SEP = '  ·  '
 
 function price(p: number | null | undefined): string {
   if (p == null || !Number.isFinite(p)) return '?'
@@ -36,11 +41,13 @@ export function reportText(symbol: string, mint: string, verdict: Verdict, at: D
     `Tokenlens check for ${symbol} (${mint})`,
     `${verdict.label} at ${at.toISOString()}`,
     ...(lines.length ? lines : ['- No red flags found']),
-    'On-chain data powered by Coingecko API',
+    'Onchain data powered by CoinGecko API',
   ].join('\n')
 }
 
 export function ScanFeatureReport({ mint }: { mint: string }) {
+  const { mutedColor } = useTheme()
+  const [copied, setCopied] = useState(false)
   const { isWatching } = useWatchlist()
   const info = useQuery({ queryKey: ['info', mint], queryFn: () => fetchTokenInfo(mint), retry: 1 })
   const pools = useQuery({ queryKey: ['pools', mint], queryFn: () => fetchPools(mint), retry: 1 })
@@ -110,7 +117,7 @@ export function ScanFeatureReport({ mint }: { mint: string }) {
       <ShellUiPage centered>
         <Text className="text-center text-lg text-neutral-900 dark:text-white">
           {notFound
-            ? 'Coingecko has no data for this token yet.'
+            ? 'CoinGecko has no data for this token yet.'
             : 'Could not load token data. Check your connection and try again.'}
         </Text>
         <Button variant="outline" onPress={() => void Promise.all([info.refetch(), pools.refetch()])}>
@@ -119,6 +126,9 @@ export function ScanFeatureReport({ mint }: { mint: string }) {
       </ShellUiPage>
     )
   }
+
+  const change = top?.priceChange24h ?? null
+  const cap = top?.marketCapUsd ? `MC ${usd(top.marketCapUsd)}` : top?.fdvUsd ? `FDV ${usd(top.fdvUsd)}` : null
 
   return (
     <ShellUiPage>
@@ -132,12 +142,32 @@ export function ScanFeatureReport({ mint }: { mint: string }) {
           </Text>
           <Text className="text-sm text-neutral-500 dark:text-neutral-400">
             {price(priceUsd)}
-            {top?.priceChange24h != null
-              ? `  ${top.priceChange24h >= 0 ? '+' : ''}${top.priceChange24h.toFixed(1)}% 24h`
-              : ''}
-            {top?.marketCapUsd ? `  MC ${usd(top.marketCapUsd)}` : top?.fdvUsd ? `  FDV ${usd(top.fdvUsd)}` : ''}
+            {change != null ? (
+              <>
+                {SEP}
+                <Text
+                  style={{ color: toneColor(change) }}
+                >{`${change > 0 ? '+' : ''}${change.toFixed(1)}% in 24h`}</Text>
+              </>
+            ) : null}
+            {cap ? `${SEP}${cap}` : null}
           </Text>
-          <Text className="text-xs text-neutral-500 dark:text-neutral-400">{mint}</Text>
+          <Pressable
+            accessibilityLabel="Copy mint address"
+            accessibilityRole="button"
+            className="flex-row items-center gap-1 self-start py-1"
+            hitSlop={8}
+            onPress={() => {
+              void Clipboard.setStringAsync(mint)
+              void Haptics.selectionAsync()
+              setCopied(true)
+              setTimeout(() => setCopied(false), 1500)
+            }}
+          >
+            <Text className="text-sm text-neutral-500 dark:text-neutral-400">{ellipsify(mint)}</Text>
+            <Ionicons color={mutedColor} name={copied ? 'checkmark' : 'copy-outline'} size={14} />
+            {copied ? <Text className="text-sm text-neutral-500 dark:text-neutral-400">Copied</Text> : null}
+          </Pressable>
         </View>
       </View>
 

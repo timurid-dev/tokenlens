@@ -1,25 +1,25 @@
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { useMobileWallet } from '@wallet-ui/react-native-kit'
-import * as Clipboard from 'expo-clipboard'
 import { useRouter } from 'expo-router'
 import { Button } from 'heroui-native/button'
 import { Card } from 'heroui-native/card'
 import { Chip } from 'heroui-native/chip'
-import { Input } from 'heroui-native/input'
 import { useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
 
 import { DEMO_WALLETS } from '@/features/coach/data-access/demo-wallets'
 import { forgetWallet, useCoachState } from '@/features/coach/data-access/journal'
 import { shortAddress } from '@/features/coach/util/format'
-import { extractAddress } from '@/features/scan/util/address'
+import { extractAddress, isAddress } from '@/features/scan/util/address'
 import { ScanUiAttribution } from '@/features/scan/ui/scan-ui-attribution'
 import { useTheme } from '@/features/shell/data-access/use-theme'
+import { ShellUiAddressField } from '@/features/shell/ui/shell-ui-address-field'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { useGetPrimarySkrDomain } from '@/features/wallet/data-access/use-get-primary-skr-domain'
 import { useHasSeekerGenesisToken } from '@/features/wallet/data-access/use-has-seeker-genesis-token'
 import { WalletUiConnectButton } from '@/features/wallet/ui/wallet-ui-connect-button'
 import type { Account } from '@wallet-ui/react-native-kit'
+import { LOCALE } from '@/features/core/util/locale'
 
 function MyWallet({ account, onOpen, onRules }: { account: Account; onOpen: () => void; onRules: () => void }) {
   const { data: skr } = useGetPrimarySkrDomain(account.address)
@@ -27,13 +27,16 @@ function MyWallet({ account, onOpen, onRules }: { account: Account; onOpen: () =
   return (
     <Card className="p-4">
       <Card.Body className="gap-3">
-        <View className="flex-row items-center justify-between">
-          <Card.Title>{skr ?? shortAddress(String(account.address))}</Card.Title>
-          {seeker ? (
-            <Chip color="success" size="sm" variant="soft">
-              Seeker Genesis holder
-            </Chip>
-          ) : null}
+        <View className="gap-1">
+          <Card.Title>Your wallet</Card.Title>
+          <View className="flex-row flex-wrap items-center gap-2">
+            <Card.Description>{skr ?? shortAddress(String(account.address))}</Card.Description>
+            {seeker ? (
+              <Chip color="success" size="sm" variant="soft">
+                Seeker Genesis holder
+              </Chip>
+            ) : null}
+          </View>
         </View>
         <Button onPress={onOpen}>Analyze my trades</Button>
         <Button variant="outline" onPress={onRules}>
@@ -46,7 +49,7 @@ function MyWallet({ account, onOpen, onRules }: { account: Account; onOpen: () =
 
 export function CoachFeatureHome() {
   const router = useRouter()
-  const { mutedColor, tintColor } = useTheme()
+  const { mutedColor } = useTheme()
   const { account, connect } = useMobileWallet()
   const { recent } = useCoachState()
   const [text, setText] = useState('')
@@ -93,38 +96,19 @@ export function CoachFeatureHome() {
       <Card className="p-4">
         <Card.Body className="gap-3">
           <Card.Title>Any wallet</Card.Title>
-          <Input
-            autoCapitalize="none"
-            autoCorrect={false}
-            onChangeText={setText}
-            onSubmitEditing={() => open(text)}
-            placeholder="Solana wallet address"
-            returnKeyType="go"
+          <ShellUiAddressField
+            error={error}
+            kind="wallet"
+            onChange={setText}
+            onError={setError}
+            onScan={() => router.push('/scan-wallet')}
+            onSubmit={open}
+            placeholder="Wallet address"
             value={text}
           />
-          {error ? <Text className="text-sm text-red-600">{error}</Text> : null}
-          <View className="flex-row gap-2">
-            <Button
-              className="flex-1"
-              variant="outline"
-              onPress={async () => {
-                const clip = await Clipboard.getStringAsync()
-                setText(clip)
-                open(clip)
-              }}
-            >
-              Paste
-            </Button>
-            <Button className="flex-1" variant="outline" onPress={() => router.push('/scan-wallet')}>
-              <View className="flex-row items-center gap-2">
-                <Ionicons color={tintColor} name="qr-code-outline" size={18} />
-                <Button.Label>Scan QR</Button.Label>
-              </View>
-            </Button>
-            <Button className="flex-1" isDisabled={!text.trim()} onPress={() => open(text)}>
-              Analyze
-            </Button>
-          </View>
+          <Button isDisabled={!isAddress(text)} variant="secondary" onPress={() => open(text)}>
+            Analyze wallet
+          </Button>
         </Card.Body>
       </Card>
 
@@ -139,10 +123,10 @@ export function CoachFeatureHome() {
             className="flex-row items-center justify-between rounded-xl border border-neutral-200 px-4 py-3 dark:border-neutral-800"
             onPress={() => open(d.address)}
           >
-            <View className="flex-1">
-              <Text className="text-base text-neutral-900 dark:text-white">{d.label}</Text>
-              <Text className="text-xs" style={{ color: mutedColor }}>
-                {shortAddress(d.address)}
+            <View className="flex-1 gap-0.5">
+              <Text className="text-base font-medium text-neutral-900 dark:text-white">{d.title}</Text>
+              <Text className="text-sm" style={{ color: mutedColor }}>
+                {d.detail} · {shortAddress(d.address)}
               </Text>
             </View>
             <Ionicons color={mutedColor} name="chevron-forward" size={18} />
@@ -156,16 +140,17 @@ export function CoachFeatureHome() {
           {recent.map((r) => (
             <Pressable
               key={r.wallet}
-              className="flex-row items-center justify-between rounded-xl border border-neutral-200 px-4 py-3 dark:border-neutral-800"
+              className="flex-row items-center gap-2 rounded-xl border border-neutral-200 px-4 py-3 dark:border-neutral-800"
               onLongPress={() => forgetWallet(r.wallet)}
               onPress={() => open(r.wallet)}
             >
-              <Text className="flex-1 text-base text-neutral-900 dark:text-white">
-                {r.label ?? shortAddress(r.wallet)}
+              <Text className="flex-1 text-base text-neutral-900 dark:text-white" numberOfLines={1}>
+                {DEMO_WALLETS.find((d) => d.address === r.wallet)?.title ?? r.label ?? shortAddress(r.wallet)}
               </Text>
-              <Text className="text-xs" style={{ color: mutedColor }}>
-                {new Date(r.openedAt).toLocaleDateString()}
+              <Text className="text-sm" style={{ color: mutedColor }}>
+                {new Date(r.openedAt).toLocaleDateString(LOCALE, { month: 'short', day: 'numeric' })}
               </Text>
+              <Ionicons color={mutedColor} name="chevron-forward" size={18} />
             </Pressable>
           ))}
         </View>

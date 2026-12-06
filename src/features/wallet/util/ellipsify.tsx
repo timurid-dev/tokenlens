@@ -1,3 +1,3 @@
-export function ellipsify(value: string, length = 6) {
-  return value.length > length * 2 ? `${value.slice(0, length)}...${value.slice(-length)}` : value
+export function ellipsify(value: string, length = 4) {
+  return value.length > length * 2 + 1 ? `${value.slice(0, length)}…${value.slice(-length)}` : value
 }

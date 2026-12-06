@@ -39,7 +39,7 @@ rule, sign the rules with your wallet over Mobile Wallet Adapter, and the app ch
   history, for example how your earlier buys of pools under 24 hours old ended.
 - **New since last time.** The report marks trades made after your last visit.
 
-## How Coingecko API is used
+## How CoinGecko API is used
 
 The app talks to a small Cloudflare Worker (`proxy/`). The Worker holds the CoinGecko key as a secret, accepts only
 fixed routes with validated Solana addresses, trims responses to the fields the app needs and caches them.
@@ -142,15 +142,26 @@ check and your own trade history, the verified app identity and the app icon.
 
 ## What was tested
 
-- Unit tests: `npm test`, 44 tests on the engine, the statistics, address parsing and the proxy, run on recorded CoinGecko responses.
+- Unit tests: `npm test`, 45 tests on the engine, the statistics, address parsing, the trending list and the proxy, run on recorded CoinGecko responses.
 - Release APK on an Android emulator (Android 15, x86_64) with the Mobile Wallet Adapter Fake Wallet: connect, app
   identity shown as verified, sign rules and verify the signature, add a rule from a finding and sign the updated set,
   analyze the three public wallets, open a trade and save a tag and a note, empty wallet with a sample report, token
   check, reopen a cached report and see new trades since the last visit.
+- Release APK on a Realme RMX3710 phone (Android 15, arm64, 360 dp wide screen) with the Fake Wallet: connect with
+  the app identity shown as verified, sign rules and verify the signature, analyze the public wallets, write a trade
+  note with the keyboard open, token check.
 - The engine's per-token realized PnL was compared with the CoinGecko PnL endpoint on the public wallets. Tokens
   whose full history is inside the window match within 5% or $1 in most cases, and the differences we inspected come
   from the limits above.
 - Not tested: a Seeker device, Phantom, Solflare or Seed Vault, and wallet QR scanning with a real camera.
+
+## Known issue
+
+On realme, OPPO and OnePlus phones (ColorOS), the system can freeze an app that sits in the background. In our test on
+the Realme phone this happened after about 10 seconds in the wallet: the wallet kept showing its waiting screen
+because Tokenlens could not read the answer. Switching back to Tokenlens from the recent apps finished the connection.
+The freeze comes from the system, not from Tokenlens, so other apps that wait for a wallet over Mobile Wallet Adapter
+can run into it too.
 
 ## Data attribution
 

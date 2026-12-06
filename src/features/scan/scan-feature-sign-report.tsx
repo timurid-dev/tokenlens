@@ -26,7 +26,7 @@ export function ScanFeatureSignReport({ mint, symbol, verdict }: { mint: string;
         <View className="gap-2 rounded-xl border border-neutral-200 p-3 dark:border-neutral-800">
           <Text className="text-sm text-neutral-900 dark:text-white">Signed by {sign.data.signer}</Text>
           <Text className="text-sm" style={{ color: '#16A34A' }}>
-            Signature verified on this device
+            Signature verified on this phone
           </Text>
           <Text className="text-xs text-neutral-500 dark:text-neutral-400" selectable>
             Signature {sign.data.signature}

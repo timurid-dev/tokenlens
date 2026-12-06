@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
-import { extractAddress, isAddress } from '../src/features/scan/util/address.ts'
+import { extractAddress, isAddress, maskAddressInput } from '../src/features/scan/util/address.ts'
 
 const WALLET = '7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU'
 const MINT = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v'
@@ -24,4 +24,19 @@ test('links are searched for a whole address, and longer base58 strings are not 
   const signature = '5'.repeat(88)
   assert.equal(extractAddress(`https://solscan.io/tx/${signature}`, 'wallet'), null)
   assert.equal(extractAddress(signature, 'wallet'), null)
+})
+
+test('the address field keeps only base58 characters and at most 44 of them', () => {
+  assert.equal(maskAddressInput('', '7xK', 'wallet'), '7xK')
+  assert.equal(maskAddressInput('7xK', '7xK X', 'wallet'), '7xKX')
+  assert.equal(maskAddressInput('7xK', '7xK0', 'wallet'), '7xK')
+  assert.equal(maskAddressInput('', `${WALLET}`, 'wallet'), WALLET)
+})
+
+test('pasting a letter into the address field keeps only the address from it', () => {
+  const letter = `Hi,\nplease send the refund to ${WALLET} by Friday.\nThanks`
+  assert.equal(maskAddressInput('', letter, 'wallet'), WALLET)
+  assert.equal(maskAddressInput('7xK', `7xK${letter}`, 'wallet'), WALLET)
+  assert.equal(maskAddressInput('', 'Meeting moved to 3 pm, see you there', 'wallet'), null)
+  assert.equal(maskAddressInput('', `solana:${WALLET}?spl-token=${MINT}`, 'token'), MINT)
 })

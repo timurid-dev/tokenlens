@@ -90,6 +90,11 @@ test('exit check', () => {
   assert.equal(checkExit({ routeFound: true, priceImpactPct: 25, sellUsd: 100 }).level, 'risk')
   assert.equal(checkExit({ routeFound: true, priceImpactPct: 4, sellUsd: 100 }).level, 'warn')
   assert.equal(checkExit({ routeFound: true, priceImpactPct: 0.02, sellUsd: 100 }).level, 'ok')
+  assert.match(
+    checkExit({ routeFound: true, priceImpactPct: 0.02, sellUsd: 100 }).detail,
+    /move the price by less than 0\.1%/,
+  )
+  assert.match(checkExit({ routeFound: true, priceImpactPct: 4, sellUsd: 100 }).detail, /move the price by about 4\.0%/)
 })
 
 test('verdict counts red flags and sorts them first', () => {

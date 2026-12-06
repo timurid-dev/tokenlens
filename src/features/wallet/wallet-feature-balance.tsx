@@ -8,6 +8,7 @@ import { useTheme } from '@/features/shell/data-access/use-theme'
 import { useGetBalance } from '@/features/wallet/data-access/use-get-balance'
 import { formatError } from './util/format-error'
 import { WalletUiStatusAlert } from './ui/wallet-ui-status-alert'
+import { LOCALE } from '@/features/core/util/locale'
 
 export const LAMPORTS_PER_SOL = 1_000_000_000n
 function formatLamports(lamports: Lamports) {
@@ -15,11 +16,11 @@ function formatLamports(lamports: Lamports) {
   const whole = lamports / LAMPORTS_PER_SOL
 
   if (fractional === 0n) {
-    return `${whole.toLocaleString()} SOL`
+    return `${whole.toLocaleString(LOCALE)} SOL`
   }
 
   const fractionalDisplay = fractional.toString().padStart(9, '0').replace(/0+$/, '')
-  return `${whole.toLocaleString()}.${fractionalDisplay} SOL`
+  return `${whole.toLocaleString(LOCALE)}.${fractionalDisplay} SOL`
 }
 
 export function WalletFeatureBalance({ account }: { account: Account }) {

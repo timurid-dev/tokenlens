@@ -61,7 +61,7 @@ export function CoachUiInsight({
 
 export function CoachUiStat({ label, value, color }: { label: string; value: string; color?: string }) {
   return (
-    <View className="flex-1 rounded-xl border border-neutral-200 p-3 dark:border-neutral-800">
+    <View className="flex-1 justify-between gap-1 rounded-xl border border-neutral-200 p-3 dark:border-neutral-800">
       <Text className="text-xs text-neutral-500 dark:text-neutral-400">{label}</Text>
       <Text className="text-lg font-semibold text-neutral-900 dark:text-white" style={color ? { color } : undefined}>
         {value}

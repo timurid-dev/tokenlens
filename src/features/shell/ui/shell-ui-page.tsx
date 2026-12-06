@@ -1,6 +1,11 @@
-import { ScrollView, View } from 'react-native'
+import { View } from 'react-native'
 import type { PropsWithChildren } from 'react'
 import { cn } from 'heroui-native/utils'
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller'
+import { withUniwind } from 'uniwind'
+
+const ScrollView = withUniwind(KeyboardAwareScrollView)
+const KEYBOARD_GAP = 88
 
 type ShellUiPageProps = PropsWithChildren<{
   centered?: boolean
@@ -21,6 +26,8 @@ export function ShellUiPage({ centered, contentClassName, contentContainerClassN
         contentContainerClassName,
       )}
       contentInsetAdjustmentBehavior="automatic"
+      bottomOffset={KEYBOARD_GAP}
+      keyboardShouldPersistTaps="handled"
     >
       <View className={cn('gap-6', contentClassName)}>{children}</View>
     </ScrollView>

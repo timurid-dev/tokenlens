@@ -107,7 +107,7 @@ export function checkHoneypot(info: TokenInfoInput | null): Check | null {
     id: 'honeypot',
     level: 'risk',
     title: 'Flagged as a honeypot',
-    detail: 'Coingecko flags this token as a honeypot: buyers may be unable to sell.',
+    detail: 'CoinGecko flags this token as a honeypot: buyers may be unable to sell.',
   }
 }
 
@@ -117,7 +117,7 @@ export function checkLiquidity(pools: PoolInput[]): Check {
       id: 'liquidity',
       level: 'risk',
       title: 'No trading pools',
-      detail: 'Coingecko lists no DEX pool for this token, so there is no market to sell into.',
+      detail: 'CoinGecko lists no DEX pool for this token, so there is no market to sell into.',
     }
   }
   const total = pools.reduce((s, p) => s + (Number.isFinite(p.reserveUsd) ? p.reserveUsd : 0), 0)
@@ -152,7 +152,7 @@ export function checkAge(pools: PoolInput[], now: Date): Check {
       id: 'age',
       level: 'risk',
       title: 'Brand-new market',
-      detail: `${detail} Most rug pulls happen on the first day.`,
+      detail: `${detail} A new pool has little trading history to judge it by.`,
     }
   if (hours < 24 * 7) return { id: 'age', level: 'warn', title: 'Young market', detail }
   return { id: 'age', level: 'ok', title: 'Market age', detail }
@@ -208,8 +208,8 @@ export function checkExit(exit: ExitQuote | null): Check {
     }
   }
   const impact = exit.priceImpactPct ?? 0
-  const shown = impact < 0.1 ? 'less than 0.1' : impact.toFixed(1)
-  const detail = `Selling ${usd(exit.sellUsd)} for SOL would move the price by about ${shown}% (Jupiter quote).`
+  const shown = impact < 0.1 ? 'less than 0.1' : `about ${impact.toFixed(1)}`
+  const detail = `Selling ${usd(exit.sellUsd)} for SOL would move the price by ${shown}% (Jupiter quote).`
   if (impact >= 10) return { id: 'exit', level: 'risk', title: 'Hard to sell', detail }
   if (impact >= 3) return { id: 'exit', level: 'warn', title: 'Costly to sell', detail }
   return { id: 'exit', level: 'ok', title: 'Can be sold', detail }
@@ -218,7 +218,7 @@ export function checkExit(exit: ExitQuote | null): Check {
 export function checkScore(info: TokenInfoInput | null): Check | null {
   const s = info?.gt_score
   if (s == null || !Number.isFinite(s)) return null
-  const detail = `GT Score ${s.toFixed(0)}/100, Coingecko's onchain trust score.`
+  const detail = `GT Score ${s.toFixed(0)}/100, the GeckoTerminal trust score from the CoinGecko API.`
   if (s < 30) return { id: 'score', level: 'warn', title: 'Low trust score', detail }
   return { id: 'score', level: 'ok', title: 'Trust score', detail }
 }

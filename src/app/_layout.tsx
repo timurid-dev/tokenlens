@@ -45,7 +45,7 @@ function AppTabs() {
           tabBarIcon: ({ color, focused, size }) => (
             <Ionicons color={color as string} name={focused ? 'scan' : 'scan-outline'} size={size} />
           ),
-          title: 'Check token',
+          title: 'Token check',
         }}
       />
       <Tabs.Screen

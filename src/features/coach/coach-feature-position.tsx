@@ -1,9 +1,10 @@
+import Ionicons from '@expo/vector-icons/Ionicons'
 import * as Linking from 'expo-linking'
 import { useRouter } from 'expo-router'
 import { Button } from 'heroui-native/button'
 import { Card } from 'heroui-native/card'
 import { Chip } from 'heroui-native/chip'
-import { Input } from 'heroui-native/input'
+import { TextArea } from 'heroui-native/text-area'
 import { Text, View } from 'react-native'
 
 import { setNote, TAGS, toggleTag, useCoachState, useJournalEntry } from '@/features/coach/data-access/journal'
@@ -12,7 +13,9 @@ import { BAD, GOOD } from '@/features/coach/ui/coach-ui-insight'
 import { duration, money, shortAddress, signedMoney, signedPct } from '@/features/coach/util/format'
 import { breaksRule, ruleText } from '@/features/coach/util/rules'
 import { ScanUiAttribution } from '@/features/scan/ui/scan-ui-attribution'
+import { useTheme } from '@/features/shell/data-access/use-theme'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
+import { LOCALE } from '@/features/core/util/locale'
 
 function Row({ label, value, color }: { label: string; value: string; color?: string }) {
   return (
@@ -29,7 +32,7 @@ function Row({ label, value, color }: { label: string; value: string; color?: st
 }
 
 function when(t: number): string {
-  return new Date(t * 1000).toLocaleString(undefined, {
+  return new Date(t * 1000).toLocaleString(LOCALE, {
     month: 'short',
     day: 'numeric',
     hour: '2-digit',
@@ -39,6 +42,7 @@ function when(t: number): string {
 
 export function CoachFeaturePosition({ wallet, id }: { wallet: string; id: string }) {
   const router = useRouter()
+  const { tintColor } = useTheme()
   const { analysis, symbols } = useWalletReport(wallet)
   const entry = useJournalEntry(wallet, id)
   const { signed } = useCoachState()
@@ -86,7 +90,7 @@ export function CoachFeaturePosition({ wallet, id }: { wallet: string; id: strin
           <Card.Title>When you bought</Card.Title>
           <Row label="Time" value={when(p.openT)} />
           <Row
-            label="Price change in the 24 h before"
+            label="Change before buy"
             value={
               c.runUpPct === null ? 'No data' : `${signedPct(c.runUpPct)}${c.runUpSinceLaunch ? ' since launch' : ''}`
             }
@@ -127,8 +131,12 @@ export function CoachFeaturePosition({ wallet, id }: { wallet: string; id: strin
               return (
                 <Chip
                   key={t}
+                  accessibilityRole="checkbox"
+                  accessibilityState={{ checked: on }}
                   color={on ? 'accent' : 'default'}
+                  hitSlop={6}
                   onPress={() => toggleTag(wallet, id, t)}
+                  size="lg"
                   variant={on ? 'primary' : 'secondary'}
                 >
                   {t}
@@ -136,11 +144,10 @@ export function CoachFeaturePosition({ wallet, id }: { wallet: string; id: strin
               )
             })}
           </View>
-          <Input
-            multiline
+          <TextArea
             numberOfLines={3}
             onChangeText={(text) => setNote(wallet, id, text)}
-            placeholder="A line for future you"
+            placeholder="Add a note"
             value={note}
           />
           <Text className="text-xs text-neutral-500">Notes and tags stay on this phone.</Text>
@@ -152,10 +159,13 @@ export function CoachFeaturePosition({ wallet, id }: { wallet: string; id: strin
           Check this token now
         </Button>
         <Button variant="ghost" onPress={() => void Linking.openURL(`https://solscan.io/tx/${p.openTx}`)}>
-          View the first buy on Solscan
+          <View className="flex-row items-center gap-2">
+            <Button.Label>View the first buy on Solscan</Button.Label>
+            <Ionicons color={tintColor} name="open-outline" size={16} />
+          </View>
         </Button>
       </View>
-      <ScanUiAttribution label="Trades, prices and pool data powered by Coingecko API" />
+      <ScanUiAttribution label="Trades, prices and pool data powered by CoinGecko API" />
     </ShellUiPage>
   )
 }
