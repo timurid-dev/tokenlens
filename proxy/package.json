@@ -1,0 +1,8 @@
+{
+  "name": "tokenlens-proxy",
+  "private": true,
+  "devDependencies": {
+    "wrangler": "^4.171.0"
+  },
+  "type": "module"
+}

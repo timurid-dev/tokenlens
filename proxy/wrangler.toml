@@ -1,0 +1,16 @@
+name = "tokenlens-proxy"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+CG_BASE = "https://pro-api.coingecko.com/api/v3"
+APP_PACKAGE = "com.tokenlens.app"
+APP_CERTS = "59:3E:EA:99:AD:8D:B4:36:55:76:6F:30:6A:C9:6A:A0:9C:6D:7D:F7:7E:EF:9A:1F:9E:FE:92:A9:72:1F:14:39"
+
+[[ratelimits]]
+name = "UPSTREAM_LIMIT"
+namespace_id = "7301"
+
+  [ratelimits.simple]
+  limit = 300
+  period = 60

@@ -1,0 +1,40 @@
+{
+ "data": {
+  "id": "ce51fc47-d55f-4cdd-8395-b24c749f050b",
+  "type": "ohlcv_request_response",
+  "attributes": {
+   "ohlcv_list": [
+    [
+     1796508000,
+     0.00010712519729075821,
+     0.00028900390473063825,
+     9.013858679350257e-05,
+     0.00024508548260096513,
+     568113.530656415
+    ],
+    [
+     1796504400,
+     2.3326542248802267e-05,
+     0.00015071796958825422,
+     1.8906563561133173e-05,
+     0.00010712519729075821,
+     320006.329470075
+    ]
+   ]
+  }
+ },
+ "meta": {
+  "base": {
+   "name": "EducationEmploymentTraining",
+   "symbol": "EET",
+   "coingecko_coin_id": null,
+   "address": "7KJsCRb37c3KagUw9tvRydXcKTXKpkQvPYgZEG51pump"
+  },
+  "quote": {
+   "name": "Wrapped SOL",
+   "symbol": "SOL",
+   "coingecko_coin_id": "wrapped-solana",
+   "address": "So11111111111111111111111111111111111111112"
+  }
+ }
+}
