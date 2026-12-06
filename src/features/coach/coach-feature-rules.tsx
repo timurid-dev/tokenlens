@@ -1,10 +1,10 @@
+import Ionicons from '@expo/vector-icons/Ionicons'
 import { useMutation } from '@tanstack/react-query'
 import { useMobileWallet } from '@wallet-ui/react-native-kit'
 import * as Haptics from 'expo-haptics'
 import { useRouter } from 'expo-router'
 import { Button } from 'heroui-native/button'
 import { Card } from 'heroui-native/card'
-import { Chip } from 'heroui-native/chip'
 import { useMemo } from 'react'
 import { Pressable, Share, Text, View } from 'react-native'
 
@@ -21,6 +21,7 @@ import { BAD, GOOD } from '@/features/coach/ui/coach-ui-insight'
 import { shortAddress } from '@/features/coach/util/format'
 import { STOP_LOSS_PCT } from '@/features/coach/util/insights'
 import { findBreaches, type Rule, rulesMessage, ruleText } from '@/features/coach/util/rules'
+import { useTheme } from '@/features/shell/data-access/use-theme'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { useSignText } from '@/features/wallet/data-access/use-sign-text'
 import { WalletUiConnectButton } from '@/features/wallet/ui/wallet-ui-connect-button'
@@ -81,6 +82,7 @@ function Breaches({ signed }: { signed: SignedRules }) {
 }
 
 export function CoachFeatureRules() {
+  const { tintColor } = useTheme()
   const wallet = useMobileWallet()
   const { drafts, signed } = useCoachState()
   const address = wallet.account ? String(wallet.account.address) : null
@@ -203,11 +205,18 @@ export function CoachFeatureRules() {
 
           <View className="gap-2">
             <Text className="text-sm font-semibold text-neutral-700 dark:text-neutral-300">Add a rule</Text>
-            <View className="flex-row flex-wrap gap-2">
+            <View className="gap-2">
               {PRESETS.filter((p) => !drafts.some((d) => d.kind === p.kind)).map((p) => (
-                <Chip key={p.kind} onPress={() => addDraftRule(p)} variant="secondary">
-                  {ruleText(p)}
-                </Chip>
+                <Pressable
+                  key={p.kind}
+                  accessibilityLabel={`Add rule: ${ruleText(p)}`}
+                  accessibilityRole="button"
+                  className="min-h-12 flex-row items-center gap-3 rounded-xl border border-neutral-200 px-4 py-3 dark:border-neutral-800"
+                  onPress={() => addDraftRule(p)}
+                >
+                  <Ionicons color={tintColor} name="add-circle-outline" size={22} />
+                  <Text className="flex-1 text-base text-neutral-900 dark:text-white">{ruleText(p)}</Text>
+                </Pressable>
               ))}
             </View>
           </View>

@@ -140,18 +140,20 @@ export function ScanFeatureReport({ mint }: { mint: string }) {
           <Text className="text-2xl font-bold text-neutral-900 dark:text-white" numberOfLines={1}>
             {info.data ? `${info.data.name} (${info.data.symbol})` : 'Loading...'}
           </Text>
-          <Text className="text-sm text-neutral-500 dark:text-neutral-400">
-            {price(priceUsd)}
-            {change != null ? (
-              <>
-                {SEP}
-                <Text
-                  style={{ color: toneColor(change) }}
-                >{`${change > 0 ? '+' : ''}${change.toFixed(1)}% in 24h`}</Text>
-              </>
-            ) : null}
-            {cap ? `${SEP}${cap}` : null}
-          </Text>
+          {priceUsd != null || change != null || cap ? (
+            <Text className="text-sm text-neutral-500 dark:text-neutral-400">
+              {price(priceUsd)}
+              {change != null ? (
+                <>
+                  {SEP}
+                  <Text
+                    style={{ color: toneColor(change) }}
+                  >{`${change > 0 ? '+' : ''}${change.toFixed(1)}% in 24h`}</Text>
+                </>
+              ) : null}
+              {cap ? `${SEP}${cap}` : null}
+            </Text>
+          ) : null}
           <Pressable
             accessibilityLabel="Copy mint address"
             accessibilityRole="button"
