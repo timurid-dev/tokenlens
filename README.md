@@ -143,7 +143,7 @@ check and your own trade history, the verified app identity and the app icon.
 
 ## What was tested
 
-- Unit tests: `npm test`, 45 tests on the engine, the statistics, address parsing, the trending list and the proxy, run on recorded CoinGecko responses.
+- Unit tests: `npm test`, 47 tests on the engine, the statistics, address parsing, the trending list and the proxy, run on recorded CoinGecko responses.
 - Release APK on an Android emulator (Android 15, x86_64) with the Mobile Wallet Adapter Fake Wallet: connect, app
   identity shown as verified, sign rules and verify the signature, add a rule from a finding and sign the updated set,
   analyze the three public wallets, open a trade and save a tag and a note, empty wallet with a sample report, token
