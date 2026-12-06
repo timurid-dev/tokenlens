@@ -14,7 +14,7 @@ import { assess, usd, type Verdict } from '@/features/scan/util/assess'
 import { mainnetRpc } from '@/features/wallet/data-access/mainnet-rpc'
 import { ellipsify } from '@/features/wallet/util/ellipsify'
 
-const TOKEN_PROGRAMS = ['TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA', 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PEnBqCXEpPxuEb']
+const TOKEN_PROGRAMS = ['TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA', 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb']
 
 interface Holding {
   mint: string
